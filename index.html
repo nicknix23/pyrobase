@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06080a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>PyroBase</title>
+<style>
+:root{
+  --bg:#06080a; --panel:#0d1116; --panel2:#131a21; --line:#1d272f;
+  --txt:#c8d3dc; --dim:#66757f; --amber:#ffb347;
+  --grn:#37d67a; --yel:#ffd166; --red:#ff5c5c;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000}
+body{font:13px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+.app{min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--txt)}
+button,input,select,textarea{font:inherit;color:inherit}
+
+header{padding:13px 16px 11px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0b0f13,#070a0d)}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:27px;height:27px;flex:none;border:2px solid var(--amber);border-radius:50%;display:grid;place-items:center;color:var(--amber);font-size:13px}
+h1{margin:0;font-size:14px;letter-spacing:.16em;text-transform:uppercase;font-weight:600}
+.sub{font-size:9.5px;color:var(--dim);letter-spacing:.22em;text-transform:uppercase}
+.tools{margin-top:9px}
+.search{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:12px}
+.search:focus{outline:none;border-color:#33454f}
+
+nav{display:flex;gap:5px;padding:7px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+nav button{flex:1;background:transparent;border:1px solid transparent;color:var(--dim);padding:8px 4px;border-radius:7px;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;cursor:pointer}
+nav button.on{background:#171f26;border-color:#2a3a46;color:var(--amber)}
+
+main{flex:1;padding:13px 16px 22px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:5px 11px;font-size:11px;color:var(--dim);cursor:pointer}
+.chip.on{background:#1b242c;border-color:var(--amber);color:var(--amber)}
+.chip.tog.on{background:#16311f;border-color:var(--grn);color:var(--grn)}
+
+.card{background:var(--panel);border:1px solid var(--line);border-left:3px solid #253039;border-radius:9px;padding:11px 12px;margin-bottom:9px}
+.card.ok{border-left-color:var(--grn)}
+.card.almost{border-left-color:var(--yel)}
+.crow{display:flex;gap:9px;align-items:flex-start;cursor:pointer}
+.star{background:none;border:0;font-size:15px;line-height:1;color:#2f3d47;cursor:pointer;padding:0}
+.star.on{color:var(--amber)}
+.cmain{flex:1;min-width:0}
+.cmain h3{margin:0 0 3px;font-size:13px;font-weight:600}
+.meta{font-size:10.5px;color:var(--dim);letter-spacing:.03em}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tag{font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:#7d8d99;background:#151d24;border:1px solid #22303a;border-radius:4px;padding:2px 6px}
+.tag.warn{color:var(--amber);border-color:#4a3a1e;background:#241c0e}
+.tag.extra{color:var(--grn);border-color:#1e4a30;background:#0e2417}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;margin-top:4px}
+.dot.grn{background:var(--grn)}.dot.yel{background:var(--yel)}.dot.red{background:var(--red)}
+.dot.out{background:transparent;border:1px solid var(--red)}
+
+.safety{margin-top:8px;font-size:11px;color:#9aabb6;background:#0a0e12;border:1px solid #1a242c;border-radius:6px;padding:7px 9px}
+.safety b{color:var(--amber)}
+.praxis{margin-top:6px;font-size:11px;color:#8fa3b0;background:#0c1318;border:1px solid #182530;border-radius:6px;padding:7px 9px}
+.praxis b{color:#67b7ff}
+.note-box{margin-top:8px}
+.note-box label{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-bottom:3px}
+.note-box textarea{width:100%;background:#090d11;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px;color:var(--txt);resize:vertical}
+.note-box textarea:focus{outline:none;border-color:#33454f}
+
+.sum{font-family:var(--mono);font-size:10.5px;margin-left:auto}
+.sum.ok{color:var(--grn)}.sum.bad{color:var(--red)}
+
+.calc{margin-top:10px;border-top:1px dashed #22303a;padding-top:9px}
+.calcrow{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+.calcrow input{width:82px;background:#0a0e12;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-family:var(--mono);font-size:12px;text-align:right}
+.calcrow span{font-size:10.5px;color:var(--dim)}
+.ing{display:grid;grid-template-columns:1fr 52px 62px 14px;gap:6px;font-size:11.5px;padding:3px 0;align-items:center;border-bottom:1px solid #121a20}
+.ing .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ing .p{font-family:var(--mono);color:var(--dim);text-align:right}
+.ing .g{font-family:var(--mono);text-align:right;color:var(--amber)}
+.ing .s{text-align:center}
+.ing.miss .g{color:var(--red)}
+.ing.miss .s{color:var(--red)}
+.build{width:100%;margin-top:9px;background:#1c2a1f;border:1px solid #2f5c3a;color:#8fe0a8;border-radius:7px;padding:8px;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.build:hover{background:#22402a}
+
+.tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.tbl th{text-align:left;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);font-weight:500;padding:0 6px 6px;border-bottom:1px solid var(--line)}
+.tbl td{padding:5px 6px;border-bottom:1px solid #121a20;vertical-align:middle}
+.tbl .nm{font-size:11.5px}
+.tbl .cat{font-size:9.5px;color:var(--dim);display:block}
+.tbl input.num{width:74px;background:#0a0e12;border:1px solid var(--line);border-radius:5px;padding:4px 6px;font-family:var(--mono);text-align:right;font-size:11.5px}
+.tbl input.loc{width:100%;min-width:80px;background:transparent;border:1px solid transparent;border-radius:5px;padding:4px 6px;font-size:11px;color:var(--dim)}
+.tbl input.loc:focus,.tbl input.num:focus{outline:none;border-color:#33454f;background:#0a0e12}
+.group{margin:16px 0 5px;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);border-bottom:1px solid var(--line);padding-bottom:4px}
+
+.gtbl{width:100%;border-collapse:collapse;font-size:11px;margin:8px 0 4px;background:#090d11;border:1px solid #1a242c;border-radius:6px;overflow:hidden}
+.gtbl th{background:#121920;color:var(--amber);text-align:left;padding:6px 8px;font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;border-bottom:1px solid #1f2b35}
+.gtbl td{padding:6px 8px;border-bottom:1px solid #141d24;color:#b8c5cf;vertical-align:top}
+.gtbl tr:last-child td{border-bottom:none}
+
+.chart-wrap{margin:8px 0 4px;display:grid;gap:9px}
+.chart-row{background:#090d11;border:1px solid #1a242c;border-radius:6px;padding:8px 9px}
+.chart-lbl{font-size:10.5px;color:var(--txt);margin-bottom:5px;font-weight:500}
+.chart-bar{display:flex;height:14px;border-radius:4px;overflow:hidden;background:#121920}
+.chart-seg{height:100%}
+.chart-leg{display:flex;flex-wrap:wrap;gap:8px;margin-top:5px;font-size:10px;color:var(--dim)}
+.chart-leg span{display:inline-flex;align-items:center;gap:4px}
+.chart-dot{width:8px;height:8px;border-radius:2px;display:inline-block}
+
+.xref-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.xref{background:#121d26;border:1px solid #253b4d;color:#67b7ff;border-radius:5px;padding:4px 9px;font-size:10.5px;cursor:pointer}
+.xref:hover{background:#182836;border-color:#67b7ff}
+
+.restock{background:#1a1210;border:1px solid #4a2a22;border-radius:8px;padding:10px 12px;margin-bottom:14px}
+.restock-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.restock h2{margin:0;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+.restock ul{margin:0;padding-left:15px;font-size:11.5px}
+.restock li{margin:2px 0}
+.restock .none{font-size:11.5px;color:var(--grn)}
+
+.hist{font-size:11px;color:var(--dim)}
+.hist div{padding:3px 0;border-bottom:1px solid #121a20}
+
+.acc{border:1px solid var(--line);border-radius:8px;margin-bottom:8px;overflow:hidden;background:var(--panel)}
+.acc>button{width:100%;text-align:left;background:none;border:0;padding:11px 12px;font-size:12px;font-weight:600;cursor:pointer;display:flex;gap:8px;align-items:center}
+.acc>button:hover{background:#111820}
+.acc .pin{font-size:9px;color:var(--amber);border:1px solid #4a3a1e;border-radius:4px;padding:1px 5px;letter-spacing:.08em;text-transform:uppercase}
+.acc .arw{margin-left:auto;color:var(--dim);transition:transform .15s}
+.acc.open .arw{transform:rotate(90deg)}
+.acc .body{display:none;padding:0 12px 12px}
+.acc.open .body{display:block}
+.sub{border-top:1px solid #16202a;padding-top:9px;margin-top:9px}
+.sub h4{margin:0 0 5px;font-size:11.5px;color:var(--amber)}
+.sub p{margin:0;font-size:11.5px;color:#a3b2bd;white-space:pre-line}
+
+.shell-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.shell-box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px}
+.shell-box label{display:block;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
+.shell-kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.kpi{background:#0a0e12;border:1px solid #1a242c;border-radius:7px;padding:8px 10px}
+.kpi span{display:block;font-size:9.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+.kpi strong{font-family:var(--mono);font-size:13px;color:var(--amber)}
+
+footer{display:flex;gap:6px;padding:9px 16px;border-top:1px solid var(--line);background:var(--panel)}
+footer button{background:#101820;border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:10.5px;color:var(--dim);cursor:pointer}
+footer button:hover{color:var(--txt);border-color:#33454f}
+.pill{font-size:9.5px;color:var(--grn);border:1px solid #1e4a30;background:#0e2417;border-radius:20px;padding:3px 9px}
+.pill.off{color:var(--red);border-color:#4a2222;background:#1a1010}
+
+.empty{color:var(--dim);font-size:12px;padding:22px 0;text-align:center}
+
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);background:#16211a;border:1px solid #2f5c3a;color:#9fe6b6;padding:8px 14px;border-radius:7px;font-size:11.5px;opacity:0;pointer-events:none;transition:.18s;z-index:30}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.84);z-index:20;padding:16px;overflow-y:auto}
+.modal-card{max-width:480px;margin:16px auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.modal-head h2{margin:0;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+.m-row{display:grid;grid-template-columns:1fr 66px auto 22px;gap:6px;align-items:center}
+
+@media(max-width:640px){
+  main{padding:11px 12px 18px}
+  nav{padding:6px 10px}
+  nav button{font-size:9px;padding:7px 2px}
+  .tbl .cat{display:none}
+  .tbl input.num{width:66px}
+  .ing{grid-template-columns:1fr 44px 56px 12px}
+  .shell-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">✦</div>
+      <div><h1>Pyro&nbsp;Base</h1><div class="sub">Knowledge · Rechner · Lager</div></div>
+    </div>
+    <div class="tools"><input class="search" id="q" placeholder="Suche über Rezepte, Chemikalien, Charts &amp; Guides …"></div>
+  </header>
+  <nav>
+    <button data-tab="rezepte" class="on">Rezepte &amp; Rechner</button>
+    <button data-tab="shells">Shell-Rechner</button>
+    <button data-tab="lager">Mein Lager</button>
+    <button data-tab="guides">Wissens-Guides</button>
+  </nav>
+  <main id="view"></main>
+  <footer>
+    <button id="exp">Export</button>
+    <button id="imp">Import</button>
+    <button id="rst">Reset</button>
+    <input type="file" id="file" accept=".json" hidden>
+    <span class="pill" id="save" style="margin-left:auto;align-self:center">lokal gespeichert</span>
+  </footer>
+</div>
+
+<div id="modal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>Neues Rezept anlegen</h2>
+      <button id="mClose" style="background:none;border:0;color:var(--dim);font-size:16px;cursor:pointer">✕</button>
+    </div>
+    <div style="display:grid;gap:8px;font-size:11.5px">
+      <input class="search" id="mName" placeholder="Name (z. B. Red Strobe)">
+      <div style="display:flex;gap:8px">
+        <select class="search" id="mCat" style="flex:1"></select>
+        <input class="search" id="mDry" placeholder="Trocknung (z. B. 5-7 Tage)" style="flex:1">
+      </div>
+      <input class="search" id="mPrime" placeholder="Empfohlener Prime">
+      <input class="search" id="mTags" placeholder="Tags kommagetrennt (z. B. Kein KClO4, Pumped)">
+      <textarea class="search" id="mSafe" rows="2" placeholder="Sicherheit / Verarbeitungshinweis"></textarea>
+      <textarea class="search" id="mPrax" rows="2" placeholder="Praxis-Tipps / Verhalten im Break"></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+        <span style="color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.08em">Zutaten</span>
+        <span id="mSum" class="sum bad">Basis: 0.0 %</span>
+      </div>
+      <div id="mIngs" style="display:grid;gap:6px"></div>
+      <button type="button" class="chip" id="mAddIng" style="justify-self:start">+ Zutat hinzufügen</button>
+      <button type="button" class="build" id="mSave">Rezept speichern</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script type="application/json" id="seed">{"lager":[{"id":"kcl","name":"Kaliumperchlorat KClO4","cat":"Oxidatoren","stock":330,"min":500,"warn":800,"loc":"Dose K4"},{"id":"kn","name":"Kaliumnitrat KNO3","cat":"Oxidatoren","stock":360,"min":1000,"warn":1600,"loc":"Eimer KNO3"},{"id":"bano3","name":"Bariumnitrat Ba(NO3)2","cat":"Oxidatoren","stock":712,"min":300,"warn":480,"loc":"Dose Ba-N"},{"id":"srno3","name":"Strontiumnitrat Sr(NO3)2","cat":"Oxidatoren","stock":1000,"min":300,"warn":480,"loc":"Dose Sr-N"},{"id":"pb3o4","name":"Bleimennige Pb3O4 (Lead Trioxide)","cat":"Oxidatoren","stock":750,"min":200,"warn":320,"loc":"Dose Pb3O4"},{"id":"benzoate","name":"Kaliumbenzoat","cat":"Oxidatoren","stock":560,"min":200,"warn":320,"loc":"Dose KB"},{"id":"naoxalat","name":"Natriumoxalat","cat":"Oxidatoren","stock":500,"min":200,"warn":320,"loc":"Dose NaOx"},{"id":"srco3","name":"Strontiumcarbonat SrCO3","cat":"Farbgeber & Chlorspender","stock":800,"min":250,"warn":400,"loc":"Dose SrCO3"},{"id":"baco3","name":"Bariumcarbonat BaCO3","cat":"Farbgeber & Chlorspender","stock":1100,"min":250,"warn":400,"loc":"Dose BaCO3"},{"id":"cuo","name":"Kupfer(II)-oxid schwarz CuO","cat":"Farbgeber & Chlorspender","stock":630,"min":200,"warn":320,"loc":"Glas Copper Oxide"},{"id":"cuocl","name":"Kupferoxychlorid grün","cat":"Farbgeber & Chlorspender","stock":400,"min":200,"warn":320,"loc":"Glas Co Oxyc."},{"id":"sb2s3","name":"Antimontrisulfid Sb2S3","cat":"Farbgeber & Chlorspender","stock":700,"min":200,"warn":320,"loc":"Glas Antimoni"},{"id":"kryolith","name":"Kryolith Na3AlF6","cat":"Farbgeber & Chlorspender","stock":500,"min":200,"warn":320,"loc":"Glas Heksa fluorgli"},{"id":"parlon","name":"Parlon","cat":"Farbgeber & Chlorspender","stock":630,"min":250,"warn":400,"loc":"Dose Parlon"},{"id":"pvc","name":"PVC Pulver","cat":"Farbgeber & Chlorspender","stock":300,"min":150,"warn":250,"loc":"Dose PVC"},{"id":"mgal","name":"Magnalium 230-250 µm","cat":"Metalle / Lichtstoffe","stock":2000,"min":500,"warn":800,"loc":"1500g + 500g"},{"id":"ti100","name":"Titan 100 µm","cat":"Metalle / Lichtstoffe","stock":400,"min":200,"warn":320,"loc":"Dose Ti 100"},{"id":"ti200_400","name":"Titan 200-400 µm","cat":"Metalle / Lichtstoffe","stock":350,"min":200,"warn":320,"loc":"Dose Ti 200-400"},{"id":"ti1000_2000","name":"Titan 1000-2000 µm","cat":"Metalle / Lichtstoffe","stock":586,"min":250,"warn":400,"loc":"Dose Ti grob"},{"id":"fegran","name":"Eisengranalien (Titanersatz)","cat":"Metalle / Lichtstoffe","stock":1200,"min":500,"warn":800,"loc":"Eimer Fe"},{"id":"al_dark","name":"Aluminium German Pyro Dark","cat":"Metalle / Lichtstoffe","stock":300,"min":300,"warn":480,"loc":"100g + 200g"},{"id":"fe3o4","name":"Fe3O4 schwarz (Iron Oxide)","cat":"Metalle / Lichtstoffe","stock":650,"min":200,"warn":320,"loc":"Dose Fe3O4"},{"id":"fe2o3","name":"Fe2O3 rot","cat":"Metalle / Lichtstoffe","stock":635,"min":200,"warn":320,"loc":"Dose Fe2O3"},{"id":"c_oak","name":"Holzkohle Eiche (Oak)","cat":"Brennstoffe & Binder","stock":350,"min":500,"warn":800,"loc":"Eimer Eiche"},{"id":"c_pine","name":"Holzkohle Kiefer (Pine)","cat":"Brennstoffe & Binder","stock":1000,"min":500,"warn":800,"loc":"Eimer Kiefer"},{"id":"hexamin","name":"Hexamin","cat":"Brennstoffe & Binder","stock":400,"min":100,"warn":160,"loc":"Dose Hexamin"},{"id":"s","name":"Schwefel","cat":"Brennstoffe & Binder","stock":340,"min":400,"warn":640,"loc":"Dose Schwefel"},{"id":"reishuelsen","name":"Reishülsen mit BP","cat":"Brennstoffe & Binder","stock":350,"min":500,"warn":800,"loc":"Eimer RH"},{"id":"dextrin","name":"Dextrin","cat":"Brennstoffe & Binder","stock":57,"min":300,"warn":480,"loc":"Dose Dextrin"},{"id":"redgum","name":"Red Gum SGRS","cat":"Brennstoffe & Binder","stock":950,"min":300,"warn":480,"loc":"Dose Red Gum"},{"id":"bors","name":"Borsäure (Boric Acid)","cat":"Brennstoffe & Binder","stock":300,"min":150,"warn":240,"loc":"Dose Borsäure"},{"id":"bentonit","name":"Bentonit (Verdämmung / Düsen)","cat":"Brennstoffe & Binder","stock":2000,"min":500,"warn":800,"loc":"Eimer Bentonit"},{"id":"p_bp","name":"Kiefern-Schwarzpulver (gemahlen)","cat":"Fertige Pulver & Sätze","stock":496,"min":500,"warn":800,"loc":"450g + 46g"},{"id":"p_bp_oak","name":"Eichen-Schwarzpulver","cat":"Fertige Pulver & Sätze","stock":315,"min":200,"warn":350,"loc":"Dose Eichen-BP"},{"id":"p_lift","name":"Liftpulver","cat":"Fertige Pulver & Sätze","stock":250,"min":300,"warn":480,"loc":"Eimer Lift"},{"id":"p_lift_small","name":"Kleines Liftpulver","cat":"Fertige Pulver & Sätze","stock":350,"min":200,"warn":320,"loc":"Dose Lift klein"},{"id":"p_flash","name":"Spanisches Flashpulver","cat":"Fertige Pulver & Sätze","stock":570,"min":200,"warn":320,"loc":"Dose Flash ES"},{"id":"mix_pblue","name":"Vorgemischt: Parlon Blue","cat":"Fertige Pulver & Sätze","stock":200,"min":0,"warn":0,"loc":"Mix-Dose"},{"id":"mix_dblue","name":"Vorgemischt: Tiefblau Mix","cat":"Fertige Pulver & Sätze","stock":70,"min":0,"warn":0,"loc":"Mix-Dose"},{"id":"mix_red","name":"Vorgemischt: Rote Mischung","cat":"Fertige Pulver & Sätze","stock":200,"min":0,"warn":0,"loc":"Mix-Dose"},{"id":"mix_green2","name":"Vorgemischt: Green 2 Mix","cat":"Fertige Pulver & Sätze","stock":200,"min":0,"warn":0,"loc":"Mix-Dose"},{"id":"mix_gglitter","name":"Vorgemischt: Goldglitter (ohne Dextrin)","cat":"Fertige Pulver & Sätze","stock":200,"min":0,"warn":0,"loc":"Mix-Dose"},{"id":"mix_wpalm","name":"Vorgemischt: White Palm (ohne Dextrin)","cat":"Fertige Pulver & Sätze","stock":300,"min":0,"warn":0,"loc":"Mix-Dose"},{"id":"mix_scream","name":"Vorgemischt: Scream + Titan Fountain","cat":"Fertige Pulver & Sätze","stock":200,"min":0,"warn":0,"loc":"Mix-Dose"},{"id":"st_swillow","name":"Sterne - Silber / White Willow","cat":"Fertige Sterne","stock":160,"min":0,"warn":0,"loc":"Box Willow"},{"id":"st_white","name":"Sterne - Weiß brillant","cat":"Fertige Sterne","stock":240,"min":0,"warn":0,"loc":"Box Weiß"},{"id":"st_fuschia","name":"Sterne - Fuschia","cat":"Fertige Sterne","stock":220,"min":0,"warn":0,"loc":"Box Fuschia"},{"id":"st_red","name":"Sterne - Rot","cat":"Fertige Sterne","stock":300,"min":0,"warn":0,"loc":"Box Rot"},{"id":"st_hardwhite","name":"Sterne - Weiß schwer entzündbar (Hot-Prime!)","cat":"Fertige Sterne","stock":300,"min":0,"warn":0,"loc":"Box Strobe/Pearl"},{"id":"st_gold_old","name":"Sterne - Gold (feucht/vergammelt - prüfen!)","cat":"Fertige Sterne","stock":400,"min":0,"warn":0,"loc":"Quarantäne-Box"}],"rezepte":[{"id":"r1","name":"Red 1 (Perchlorat-Rot)","cat":"Farben","fav":true,"tags":["Perchlorat","Pumped","Farbstern"],"prime":"Spanish Single-Layer Prime (r16) oder Mehl-Prime doppelt","dry":"6-8 Tage","safety":"Dextrin-Bindung: Mit ca. 75:25 Wasser/Spiritus anfeuchten (kein reines Aceton, sonst aktiviert Dextrin nicht). SrCO3 vorab trocknen.","praxis":"Sehr kräftiges, reines Rot ohne hygroskopische Nitrate. Verträgt auch einen harten Zerleger (Hard Break) problemlos. Spritzenmaß: 8-10 mm (3 Zoll) bzw. 10-12 mm (4 Zoll).","ing":[{"id":"kcl","p":47.5},{"id":"srco3","p":16.8},{"id":"redgum","p":10.9},{"id":"parlon","p":9.9},{"id":"mgal","p":10.9},{"id":"dextrin","p":4.0}]},{"id":"r2","name":"Red 2 (Nitrat-Perchlorat-Rot)","cat":"Farben","fav":true,"tags":["Nitrat","Perchlorat","Borsäure-Pflicht"],"prime":"Spanish Single-Layer Prime (r16) oder Mehl-Prime doppelt","dry":"10-14 Tage","safety":"<b>Borsäure zwingend:</b> Sr(NO3)2 + MgAl reagiert sonst mit Feuchte. Nitratanteil verlängert die Trocknung deutlich.","praxis":"Extrem helles Rot durch 15 % MgAl. Ideal für 3-Zoll-Shells, da günstiger als reines Perchlorat-Rot. Bei Raumtemperatur auf Gitter trocknen.","ing":[{"id":"kcl","p":24.0},{"id":"srno3","p":24.0},{"id":"srco3","p":11.0},{"id":"redgum","p":10.0},{"id":"parlon","p":12.0},{"id":"mgal","p":15.0},{"id":"dextrin","p":4.0},{"id":"bors","p":1.5,"extra":true}]},{"id":"r3","name":"Green 1 (Smaragdgrün)","cat":"Farben","fav":true,"tags":["Nitrat","Perchlorat","Borsäure-Pflicht"],"prime":"Spanish Single-Layer Prime (r16) oder Mehl-Prime doppelt","dry":"10-14 Tage","safety":"<b>Borsäure zwingend.</b> Bariumsalze sind giftig - Handschuhe tragen, Staub nicht einatmen.","praxis":"Sattes Barium-Grün. Nicht bei über 40 °C trocknen, sonst verliert Bariumnitrat Kristallwasser und die Sterne werden rissig.","ing":[{"id":"kcl","p":24.2},{"id":"bano3","p":24.2},{"id":"baco3","p":11.1},{"id":"redgum","p":9.1},{"id":"parlon","p":12.1},{"id":"mgal","p":15.2},{"id":"dextrin","p":4.1},{"id":"bors","p":1.5,"extra":true}]},{"id":"r4","name":"Blue 1 (Tiefblau)","cat":"Farben","fav":true,"tags":["Perchlorat","Hexamin","Pumped"],"prime":"Hot Igniter Prime (r17) + Mehl-Prime","dry":"6-8 Tage","safety":"Hexamin hält die Flammentemperatur niedrig für reines Blau - ohne Hexamin kippt die Farbe ins Violette. CuO muss trocken sein.","praxis":"Blau ist die empfindlichste Farbe: Niemals Titan oder mehr MgAl hinzufügen, sonst wird das Blau sofort ausgewaschen. Optional CuO durch Kupferoxychlorid (cuocl) für noch tieferes Blau testen.","ing":[{"id":"kcl","p":49.0},{"id":"cuo","p":18.4},{"id":"redgum","p":8.2},{"id":"parlon","p":12.2},{"id":"hexamin","p":4.1},{"id":"mgal","p":4.1},{"id":"dextrin","p":4.0}]},{"id":"r5","name":"Lemon Yellow (Zitronengelb)","cat":"Farben","fav":true,"tags":["Nitrat","Perchlorat","Borsäure-Pflicht"],"prime":"Spanish Single-Layer Prime (r16)","dry":"10-14 Tage","safety":"Natriumoxalat (naoxalat) gibt reines Zitronengelb, Kryolith (kryolith) ein leicht grünstichiges Gelb. <b>Borsäure zwingend.</b>","praxis":"Sehr durchsetzungsstarke Farbe am Nachthimmel. Durch Barium + Natrium entsteht ein brillantes Gelb ohne Orangestich.","ing":[{"id":"kcl","p":25.5},{"id":"bano3","p":25.5},{"id":"kryolith","p":6.9},{"id":"redgum","p":9.8},{"id":"mgal","p":15.7},{"id":"parlon","p":12.7},{"id":"dextrin","p":3.9},{"id":"bors","p":1.5,"extra":true}]},{"id":"r6","name":"Turquoise (Türkis)","cat":"Farben","fav":true,"tags":["Nitrat","Perchlorat","Borsäure-Pflicht"],"prime":"Spanish Single-Layer Prime (r16)","dry":"10-14 Tage","safety":"Türkis entsteht nur mit frischem CuO/CuOCl. <b>Borsäure zwingend.</b>","praxis":"Mischung aus Barium-Grün und Kupfer-Blau. Brennt ruhig und gleichmäßig - wirkt besonders gut als Pistil (Kern) in einer roten oder violetten Shell.","ing":[{"id":"kcl","p":26.7},{"id":"bano3","p":26.7},{"id":"cuo","p":7.9},{"id":"redgum","p":9.9},{"id":"parlon","p":12.9},{"id":"mgal","p":12.9},{"id":"dextrin","p":3.0},{"id":"bors","p":1.5,"extra":true}]},{"id":"r7","name":"Fuschia 2 (Magenta/Pink)","cat":"Farben","fav":true,"tags":["Nitrat","Perchlorat","Borsäure-Pflicht"],"prime":"Spanish Single-Layer Prime (r16)","dry":"10-14 Tage","safety":"Sr/Cu-Mischung - Verhältnis exakt halten, sonst kippt der Ton nach Rot oder Violett. <b>Borsäure zwingend.</b>","praxis":"Leuchtendes Pink/Magenta. Benötigt zwingend Chlor (Parlon) für die blaue Kupfer-Komponente.","ing":[{"id":"kcl","p":27.0},{"id":"srno3","p":27.0},{"id":"cuo","p":9.0},{"id":"redgum","p":10.0},{"id":"parlon","p":13.0},{"id":"mgal","p":10.0},{"id":"dextrin","p":4.0},{"id":"bors","p":1.5,"extra":true}]},{"id":"r8","name":"Violet / Purple","cat":"Farben","fav":true,"tags":["Perchlorat","Pumped"],"prime":"Hot Igniter Prime (r17) + Mehl-Prime","dry":"6-8 Tage","safety":"Sehr Cu-lastig - trocken verarbeiten, sonst Grünstich.","praxis":"Klassisches Perchlorat-Violett. Da Violett optisch dunkler wirkt als Grün oder Weiß, Sterne 1-2 mm größer pumpen (z. B. 10-12 mm).","ing":[{"id":"kcl","p":49.5},{"id":"cuo","p":12.4},{"id":"srco3","p":6.2},{"id":"redgum","p":9.3},{"id":"parlon","p":12.4},{"id":"mgal","p":6.2},{"id":"dextrin","p":4.0}]},{"id":"r9","name":"Brilliant White 2 (Parlon-Weiß)","cat":"Farben","fav":true,"tags":["Perchlorat","Pumped"],"prime":"Mehl-Prime, einfach","dry":"5-7 Tage","safety":"Hoher MgAl-Anteil - Satz zieht Feuchte, dicht verschlossen lagern.","praxis":"Extrem grelles Weiß. Eignet sich auch hervorragend als heißer Layer-1-Prime für Strobe-Sterne.","ing":[{"id":"kcl","p":54.5},{"id":"redgum","p":9.1},{"id":"parlon","p":17.2},{"id":"mgal","p":15.2},{"id":"dextrin","p":4.0}]},{"id":"r10","name":"White Strobe (Barium-Blinker, kein KClO4)","cat":"Strobe","fav":true,"tags":["Kein KClO4","Nitrat","Strobe","Borsäure-Pflicht","Soft-Break"],"prime":"Hot Igniter Prime (r17) + Mehl-Prime, oder Hot BP Prime (r21)","dry":"9-12 Tage","safety":"<b>Mehl-Prime allein zündet ihn nicht!</b> Immer Hot Igniter oder Hot BP Prime nutzen. <b>Borsäure zwingend.</b>","praxis":"<b>Soft-Break-Pflicht:</b> In Shells nur mit Soft-Break-Zerleger (r22 / BP-Reishülsen) verwenden, KEIN BKS-Booster, sonst wird die dunkle Glimmphase zwischen den Blitzen ausgeblasen.","ing":[{"id":"bano3","p":52.0},{"id":"kn","p":4.0},{"id":"s","p":26.0},{"id":"mgal","p":14.0},{"id":"dextrin","p":4.0},{"id":"bors","p":1.5,"extra":true}]},{"id":"r11","name":"Nitrate Red (Sparsames Rot, kein KClO4)","cat":"Farben","fav":true,"tags":["Kein KClO4","Nitrat","Borsäure-Pflicht","Sparsam"],"prime":"Mehl-Prime, doppelte Schicht","dry":"12-16 Tage","safety":"Perchloratfreie Sparvariante. <b>Borsäure zwingend.</b>","praxis":"Schont deinen KClO4-Vorrat komplett. Durch 20 % MgAl sehr hell, aber wegen Strontiumnitrat extrem langsam trocknend - erst verbauen, wenn steinhart.","ing":[{"id":"srno3","p":55.0},{"id":"mgal","p":20.0},{"id":"parlon","p":15.0},{"id":"redgum","p":6.0},{"id":"dextrin","p":4.0},{"id":"bors","p":1.5,"extra":true}]},{"id":"r12","name":"Nitrate Green (Sparsames Grün, kein KClO4)","cat":"Farben","fav":true,"tags":["Kein KClO4","Nitrat","Borsäure-Pflicht","Sparsam"],"prime":"Mehl-Prime, doppelte Schicht","dry":"12-16 Tage","safety":"Perchloratfreie Sparvariante. Bariumnitrat trocken halten. <b>Borsäure zwingend.</b>","praxis":"Günstiges Standard-Grün ohne KClO4. Funktioniert auch gut als größere Cut-Stars.","ing":[{"id":"bano3","p":55.0},{"id":"mgal","p":20.0},{"id":"parlon","p":15.0},{"id":"redgum","p":6.0},{"id":"dextrin","p":4.0},{"id":"bors","p":1.5,"extra":true}]},{"id":"r13","name":"Kamuro / Willow Titan (Gold-Funkenschweif)","cat":"Funken / Kohle","fav":true,"tags":["Kein KClO4","Nitrat","Titan","Cut","Soft-Break"],"prime":"Grob gesiebtes BP (kein Ballmill-BP!)","dry":"5-7 Tage","safety":"Für langen, fallenden Goldregen <b>Eiche (c_oak)</b> statt Kiefer nutzen. Mit Wasser/Spiritus (75:25) binden.","praxis":"Der Titan-Anteil (200-400 µm) erzeugt dichte, silbrig-goldene Funken bis fast zum Boden. Mit Soft-Break (r22) zerlegen, damit das Bukett rund bleibt.","ing":[{"id":"kn","p":30.2},{"id":"s","p":5.2},{"id":"c_oak","p":42.7},{"id":"ti200_400","p":14.6},{"id":"dextrin","p":7.3}]},{"id":"r14","name":"Chrysanthemum (Kohleschweif)","cat":"Funken / Kohle","fav":true,"tags":["Kein KClO4","Nitrat","Cut"],"prime":"Gesiebtes BP-Mehl","dry":"4-6 Tage","safety":"Kohle als Airfloat mehrfach durch ein feines Sieb mischen.","praxis":"Klassischer, dichter Kohle-Schweif. Zündet extrem leicht und brennt sehr zuverlässig ab.","ing":[{"id":"kn","p":52.0},{"id":"s","p":7.0},{"id":"c_pine","p":36.0},{"id":"dextrin","p":5.0}]},{"id":"r15","name":"Crackle / Dragon Eggs (Spanisch, kein KClO4)","cat":"Crackle","fav":true,"tags":["Kein KClO4","Spanisch","Crackle","Lösungsmittel"],"prime":"2-Schicht-Prime Pflicht: Layer 1 (75% BP, 12.5% Parlon, 8.3% Fe3O4, 5% Red Gum mit Aceton/Alkohol) + Layer 2 (BP + 7% Red Gum)","dry":"3-5 Tage","safety":"<b>Kein Wasser!</b> Nur mit Aceton + Parlon (ca. 6 % extra) oder NC-Lack binden. Pb3O4 staubtoxisch (FFP3-Maske). Nur Würfel unter 3-4 mm.","praxis":"Die verzögerte Mikro-Explosion entsteht durch die Reduktion von Bleimennige mit MgAl. Optional nach Layer 1 noch mit 2-3 mm Farbsatz ummanteln (erst Farbe, am Ende Knall).","ing":[{"id":"pb3o4","p":64.8},{"id":"cuo","p":13.9},{"id":"mgal","p":17.6},{"id":"al_dark","p":3.7}]},{"id":"r16","name":"Spanish Single-Layer Prime (Einschicht-Anfeuerung)","cat":"Prime","fav":true,"tags":["Spanisch","Prime","Nitrat","Borsäure-Pflicht"],"prime":"-","dry":"4-6 Tage","safety":"Einschicht-Anfeuerung für Farbsterne. <b>1,5 % Borsäure</b> wegen KNO3 + MgAl zugeben.","praxis":"Ersetzt das aufwendige 2-Schicht-Primen: Fe3O4 bildet glühende Eisenschlacke, KClO4 + MgAl liefern extreme Hitze. Hält die Zündung auch bei harten Zerlegern.","ing":[{"id":"kcl","p":24.6},{"id":"kn","p":31.1},{"id":"c_pine","p":11.5},{"id":"redgum","p":4.1},{"id":"s","p":4.9},{"id":"fe3o4","p":7.4},{"id":"mgal","p":12.3},{"id":"dextrin","p":4.1},{"id":"bors","p":1.5,"extra":true}]},{"id":"r17","name":"Hot Igniter Prime (Layer 1 für Strobe/Perchlorat)","cat":"Prime","fav":true,"tags":["Prime","Perchlorat","Borsäure-Pflicht"],"prime":"-","dry":"4-6 Tage","safety":"Nur als erste Schicht unter Strobe- und Perchlorat-Sätzen, danach Mehl-Prime darüber.","praxis":"Perfekt, um deine 300 g schwer entzündbaren weißen Sterne nachträglich sicher zündfähig zu machen.","ing":[{"id":"kcl","p":36.0},{"id":"kn","p":24.0},{"id":"s","p":4.8},{"id":"redgum","p":4.8},{"id":"c_pine","p":12.0},{"id":"mgal","p":14.4},{"id":"dextrin","p":4.0},{"id":"bors","p":1.5,"extra":true}]},{"id":"r18","name":"Titanium Whistle (Scharfer Pfeifsatz)","cat":"Whistle","fav":true,"tags":["Whistle","Perchlorat","Titan"],"prime":"BP-Deckschicht + Zündschnur","dry":"Sofort (trocken gepresst)","safety":"Fe2O3 weglassen für scharfen Ton, 1,8 % zugeben für rauen Ton. <b>Niemals schlagen</b> - nur mit Presse verdichten!","praxis":"Hülse unten mit ca. 10-15 mm Bentonit (bentonit) verpressen, 40 % der Hülsenlänge mit Pfeifsatz pressen, oben dünne BP-Anfeuerung.","ing":[{"id":"kcl","p":62.5},{"id":"benzoate","p":26.8},{"id":"fe2o3","p":1.8},{"id":"ti200_400","p":8.9}]},{"id":"r19","name":"Standard Lift / Burst BP (75/15/10)","cat":"Zerleger / Lift","fav":true,"tags":["Nitrat","Lift","Ballmilled"],"prime":"-","dry":"2-3 Tage","safety":"4-6 h ballmilled. Als Lift nur gekörnt (granuliert) verwenden, niemals als Staub.","praxis":"<b>Herstellung Liftpulver:</b> 1) 4-6 h in der Kugelmühle mahlen. 2) Mit 5 % Dextrin mischen, mit Wasser/Spiritus anfeuchten bis ein steifer Teig entsteht. 3) Durch ein 1,5-2,0 mm Edelstahlsieb (4-10 Mesh) reiben. 4) Trocknen und Staub aussieben.","ing":[{"id":"kn","p":75.0},{"id":"c_pine","p":15.0},{"id":"s","p":10.0}]},{"id":"r20","name":"Hard-Break Booster (Center-Bag)","cat":"Zerleger / Lift","fav":true,"tags":["Perchlorat","Booster","Hard-Break"],"prime":"-","dry":"Trocken mischen","safety":"Nur für Shells ab 4 Zoll und robuste Farbsterne. Als kleiner Center-Bag exakt in die Mitte an die Time Fuse setzen, niemals an die Außenwand!","praxis":"Erzeugt eine maximale, kreisrunde Ausbreitung (Chrysanthemum/Peony). Nicht bei Strobe oder Willow nutzen.","ing":[{"id":"kcl","p":35.0},{"id":"kn","p":35.0},{"id":"al_dark","p":30.0}]},{"id":"r21","name":"Hot BP Prime (Schneller 1-Schicht-Prime)","cat":"Prime","fav":true,"tags":["Prime","Nitrat","Borsäure-Pflicht"],"prime":"-","dry":"3-5 Tage","safety":"Nur als äußere Anfeuerungsschicht für schwer zündende Sätze. MgAl-Anteil zieht Feuchte - dicht verschließen.","praxis":"Super-schnell angerührt aus deinem fertigen Kiefern-BP + MgAl + Dextrin. Ideal zum Nach-Primen von fertigen Strobe- oder White-Willow-Sternen.","ing":[{"id":"p_bp","p":80.0},{"id":"mgal","p":15.0},{"id":"dextrin","p":5.0},{"id":"bors","p":1.5,"extra":true}]},{"id":"r22","name":"Soft-Break KP-Burst (Milder Zerleger für Strobe & Willow)","cat":"Zerleger / Lift","fav":true,"tags":["Kein KClO4","Nitrat","Soft-Break","Strobe"],"prime":"Time Fuse Cross-Match","dry":"2-3 Tage","safety":"Enthält kein Aluminium oder Perchlorat - erzeugt viel Gas zum Öffnen der Shell, ohne empfindliche Sterne auszublasen.","praxis":"<b>Soft-Shell-Break Rezept:</b> 1 Teil Reishülsen mit 4 Teilen dieses 70/18/12-Pulvers und 5 % Dextrin beschichten. Öffnet 3- und 4-Zoll-Shells sanft, sodass White Strobe (r10) und Kamuro (r13) sauber zünden.","ing":[{"id":"kn","p":70.0},{"id":"c_pine","p":18.0},{"id":"s","p":12.0}]}],"guides":[{"id":"g1","t":"01. Shell-Charts & Füllmengen (Feste Richtwerte)","pin":true,"subs":[{"t":"Visueller Mengen-Chart: Massenverteilung pro Shell-Größe","b":"Gewichtsverhältnis der Komponenten innerhalb einer fertigen Kugelbombe (ohne Hülle):","chart":[{"label":"3 Zoll (75 mm) - Gesamt ca. 155 g","segs":[{"name":"Sterne (105 g)","pct":68,"col":"#ffb347"},{"name":"Reishülsen (35 g)","pct":22,"col":"#37d67a"},{"name":"Lift (18 g)","pct":10,"col":"#67b7ff"}]},{"label":"4 Zoll (100 mm) Hard Break - Gesamt ca. 400 g","segs":[{"name":"Sterne (250 g)","pct":62,"col":"#ffb347"},{"name":"Reishülsen (95 g)","pct":24,"col":"#37d67a"},{"name":"Lift (45 g)","pct":11,"col":"#67b7ff"},{"name":"Booster (8 g)","pct":3,"col":"#ff5c5c"}]},{"label":"4 Zoll (100 mm) Soft Break (Strobe/Willow) - Gesamt ca. 390 g","segs":[{"name":"Sterne (260 g)","pct":66,"col":"#ffb347"},{"name":"Soft-BP Hülsen (90 g)","pct":23,"col":"#37d67a"},{"name":"Lift (40 g)","pct":11,"col":"#67b7ff"}]},{"label":"5 Zoll (125 mm) - Gesamt ca. 810 g","segs":[{"name":"Sterne (530 g)","pct":65,"col":"#ffb347"},{"name":"Reishülsen (180 g)","pct":22,"col":"#37d67a"},{"name":"Lift (85 g)","pct":11,"col":"#67b7ff"},{"name":"Booster (15 g)","pct":2,"col":"#ff5c5c"}]}]},{"t":"Shell-Maße, Füllmengen & Verzögerung","b":"Feste Richtwerte für runde Kugelbomben (Paper & Plastic Shells):","links":[{"id":"r19","label":"Standard Lift / Burst BP (r19)"},{"id":"r22","label":"Soft-Break KP-Burst (r22)"},{"id":"r20","label":"Hard-Break Booster (r20)"}],"table":{"head":["Größe","Sterne (Masse)","Reishülsen","Lift (10%)","Booster","Time Fuse","Pasting (Kraftpapier)"],"rows":[["3 Zoll (75 mm)","95 - 120 g","30 - 40 g","16 - 20 g","Keiner (0 g)","2,5 - 3,0 Sek.","4 - 6 Lagen (70-90 g/m²)"],["4 Zoll (100 mm)","240 - 300 g","85 - 105 g","40 - 50 g","6 - 10 g Center","3,0 - 3,5 Sek.","6 - 8 Lagen (70-90 g/m²)"],["5 Zoll (125 mm)","480 - 580 g","160 - 200 g","80 - 95 g","12 - 18 g Center","3,5 - 4,2 Sek.","8 - 10 Lagen (90 g/m²)"]]}},{"t":"Sterngrößen nach Effekt & Spritzenmaß","b":"Optimale Stern-Durchmesser, damit alle Sterne gleichzeitig am Scheitelpunkt ausbrennen:","table":{"head":["Effekt-Typ","3-Zoll Shell","4-Zoll Shell","Herstellung","Break-Typ"],"rows":[["Peony / Farben","8 - 10 mm (2 ml)","10 - 12 mm (5 ml)","Pumped","Hard Break"],["White Strobe","8 - 10 mm (2 ml)","11 - 13 mm (5-10 ml)","Pumped / Extruded","Soft Break (Pflicht!)"],["Willow / Kamuro","10 - 12 mm (5 ml)","12 - 15 mm (10 ml)","Pumped / Cut","Soft - Medium Break"],["Crackle / Dragon Eggs","2 - 3 mm Würfel","3 - 4 mm Würfel","Cut (Aceton/Parlon)","Medium - Hard Break"],["Pistil (Innenkern)","6 - 8 mm","8 - 10 mm","Pumped","Zusammen mit Hauptstern"]]}}]},{"id":"g2","t":"02. Liftpulver, Reishülsen & Soft-Break Guide","subs":[{"t":"Anleitung: Liftpulver selbst herstellen (Körnung / Granulierung)","b":"Staubförmiges Schwarzpulver verstopft im Mörser und verbrennt unregelmäßig. Für den Ausstoß (Lift) muss das Pulver gekörnt werden:\n\n1. Mischen & Mahlen: 75 % KNO3, 15 % Kiefernkohle und 10 % Schwefel 4-6 Stunden in der Kugelmühle zu feinstem Mehl (Meal Powder) verarbeiten.\n2. Binder zugeben: Dem trockenen Mehl 5 % Dextrin untermischen.\n3. Anfeuchten (Corning): Mit einer 75:25 Wasser-Spiritus-Mischung einsprühen und durchkneten, bis eine feuchte Masse entsteht, die beim Zusammendrücken in der Hand zusammenhält, aber nicht klebt.\n4. Granulieren: Die Masse durch ein 1,5-2,0 mm Edelstahlsieb (ca. 4-10 Mesh) auf Backpapier reiben.\n5. Trocknen & Sieben: 2-3 Tage komplett durchtrocknen lassen. Danach den feinen Staub (für Prime/Burst) aussieben - übrig bleiben harte Körner für den Lift.","links":[{"id":"r19","label":"Rezept: Standard Lift / Burst BP (r19)"}]},{"t":"Soft Shell Break vs. Hard Shell Break (Zerleger-Steuerung)","b":"Ein zu starker Zerleger beschleunigt empfindliche Sterne so extrem, dass die Flamme abgerissen wird (Blindgänger):\n\n- Soft Break (Strobe, Willow, Kohle): Ausschließlich BP-beschichtete Reishülsen mit mildem 70/18/12-Zerleger (r22). Kein Aluminium, kein Perchlorat, kein Center-Bag.\n- Medium Break (Standard-Farben 3 Zoll): Reishülsen mit schnellem 75/15/10-Kiefern-BP (r19) + 4-6 Lagen Pasting.\n- Hard Break (Große Peony ab 4 Zoll): Kiefern-BP-Reishülsen + 6-10 g Center-Bag (r20) exakt in der Mitte an der Time Fuse.","links":[{"id":"r22","label":"Soft-Break KP-Burst (r22)"},{"id":"r10","label":"White Strobe (r10)"},{"id":"r13","label":"Kamuro / Willow (r13)"},{"id":"r20","label":"Hard-Break Booster (r20)"}]},{"t":"Reishülsen richtig beschichten (Coating-Verhältnis)","b":"1. Verhältnis: 100 g Reishülsen + 400 g Pulver (r19 für Hard/Medium oder r22 für Soft Break) + 20 g Dextrin (5 %) trocken mischen.\n2. Anfeuchten: Mit 75:25 Wasser/Spiritus einsprühen und schwenken, bis das gesamte Pulver an den Hülsen haftet, ohne Klumpen zu bilden.\n3. Trocknung: Dünn auf Gitter ausbreiten und 2-3 Tage knochentrocken aushärten lassen."}]},{"id":"g3","t":"03. Priming-Matrix & Stern-Herstellung","subs":[{"t":"Priming-Matrix: Welcher Prime für welchen Stern?","b":"Zuordnung nach Zündtemperatur und Empfindlichkeit der Komposition:","links":[{"id":"r16","label":"Spanish Single-Layer Prime (r16)"},{"id":"r17","label":"Hot Igniter Prime (r17)"},{"id":"r21","label":"Hot BP Prime (r21)"}],"table":{"head":["Stern-Typ","Zündpunkt","Empfohlener Prime","Wichtige Regel"],"rows":[["Kohle / Willow / Glitter","~ 300 °C","Grob gesiebtes BP-Mehl","Kein schnelles Ballmill-BP, sonst brennt der Stern nicht an"],["Nitrat-Farben (Sr/Ba)","~ 400 °C","Spanish Single-Layer (r16) oder 2x BP","Immer 1,5 % Borsäure im Stern bei MgAl-Anteil"],["Perchlorat-Farben / Blau","~ 550 °C","Spanish Single-Layer (r16) oder Hot Igniter + BP","Weichholzkohle im äußeren BP-Prime verwenden"],["White Strobe (r10)","Sehr hoch","Hot Igniter (r17) + BP oder Hot BP Prime (r21)","Normaler BP-Prime versagt hier fast immer"],["Crackle / Dragon Eggs","Spezial","Layer 1 (BP+Parlon+Fe3O4) + Layer 2 (BP+RG)","Mit 50:50 Aceton/Spiritus binden, kein Wasser"]]}},{"t":"Pumped, Extruded & Cut Stars","b":"- Pumped Stars: Einzeln mit Spritze verdichtet - höchste Dichte und identische Brenndauer (Pflicht für Strobe und exakte Kugelbuketts).\n- Extruded & Cut: Ganze 10-ml-Spritze füllen, als Strang herausdrücken und in gleichmäßige Scheiben schneiden.\n- Cut Stars: Teig zwischen zwei 10-mm-Holzleisten ausrollen und in Würfel schneiden - scharfe Kanten zünden besonders leicht."}]},{"id":"g4","t":"04. Shells Aufbau, Kohle-Chart & Sicherheit","subs":[{"t":"Kohle-Geschwindigkeits-Chart & Einsatz","b":"Relative Abbrandgeschwindigkeit deiner Kohlesorten im direkten Vergleich:","chart":[{"label":"Weichholz (Pappel / Weide) - Lift & Prime","segs":[{"name":"Abbrandgeschwindigkeit: 95 % (Extrem schnell)","pct":95,"col":"#ff5c5c"}]},{"label":"Kiefer (Pine - 1000 g im Lager) - Allround-BP","segs":[{"name":"Abbrandgeschwindigkeit: 70 % (Schnell / Funkenreich)","pct":70,"col":"#ffb347"}]},{"label":"Eiche (Oak - 350 g im Lager) - Willow / Kamuro","segs":[{"name":"Abbrandgeschwindigkeit: 35 % (Langsam / Langer Goldschweif)","pct":35,"col":"#37d67a"}]}],"table":{"head":["Kohle-Typ","Abbrand","Funken-Dauer","Optimaler Einsatz"],"rows":[["Weichholz (Pappel/Weide)","Extrem schnell","Kurz","Lift-Pulver (r19), Burst-BP, äußerer BP-Prime"],["Kiefer (Pine - 1000 g)","Schnell - Mittel","Mittel, dicht","Alltags-BP, Reishülsen-Coating, Chrysanthemum (r14)"],["Eiche (Oak - 350 g)","Langsam","Sehr lang, golden","Willow / Kamuro (r13), langziehende Schweife"]]}},{"t":"Paper Shells, Plastic Shells & Time Fuse","b":"- Paper Shells: Sterne dicht an die Innenwand legen, Hohlraum mit beschichteten Reishülsen füllen, Hälften mit Papierstreifen verbinden und mit 4-8 Lagen Kraftpapier kreuzweise pasten (3-5 Tage trocknen).\n- Plastic Shells: Nahtstelle mit Kunststoffkleber abdichten und kreuzweise mit Glasfaser-Filament-Tape verstärken (3 Zoll = 2-3 Lagen, 4 Zoll = 3-4 Lagen).\n- Time Fuse: Immer schräg anschneiden, außen mit BP-Paste anfeuern und innen kreuzweise einschneiden mit Black Match + Seidenpapier-Tütchen sichern."},{"t":"Bentonit (2000 g) & Chemie-Schutzregeln","b":"- Bentonit-Einsatz: Ideal für Raketendüsen und Bodenstopfen von Fontänen/Whistles (trocken in kleinen Portionen mit leichtem Wassernebel fest verpressen).\n- Borsäure-Pflicht: Sobald MgAl zusammen mit Nitraten und Wasser verarbeitet wird, immer 1,5 % Borsäure zugeben.\n- Bleimennige (Pb3O4): Niemals mit Wasser oder Ammoniumsalzen mischen; FFP3-Maske tragen."}]}]}</script>
+
+<script>
+(function(){
+"use strict";
+
+var CLOUD_URL = "";
+var K = { lager:"pk.lager.v1", fav:"pk.fav.v1", hist:"pk.hist.v1", custom:"pk.custom.v1", notes:"pk.notes.v1" };
+var CATS = ["Farben","Funken / Kohle","Strobe","Crackle","Prime","Zerleger / Lift","Whistle"];
+
+function rd(key, fb){ try{ var v = JSON.parse(localStorage.getItem(key)); return v===null||v===undefined ? fb : v; }catch(e){ return fb; } }
+function wr(key, v){ try{ localStorage.setItem(key, JSON.stringify(v)); }catch(e){} }
+
+var seed = JSON.parse(document.getElementById("seed").textContent);
+var customRecipes = rd(K.custom, []);
+var recipes = seed.rezepte.concat(customRecipes);
+var guides = seed.guides.slice();
+
+var st = {
+  tab:"rezepte", cat:"alle", tag:"", favOnly:false, readyOnly:false, q:"", open:null,
+  shellSize:"3", shellEffect:"peony", shellBreak:"auto", shellQty:1,
+  lager: rd(K.lager, null) || JSON.parse(JSON.stringify(seed.lager)),
+  favs: new Set(rd(K.fav, null) || seed.rezepte.filter(function(r){ return r.fav; }).map(function(r){ return r.id; })),
+  hist: rd(K.hist, []),
+  notes: rd(K.notes, {})
+};
+
+function setPill(txt, warn){
+  var p = document.getElementById("save");
+  p.textContent = txt;
+  p.classList.toggle("off", !!warn);
+}
+
+function save(){
+  wr(K.lager, st.lager);
+  wr(K.fav, Array.from(st.favs));
+  wr(K.hist, st.hist.slice(0,60));
+  wr(K.custom, customRecipes);
+  wr(K.notes, st.notes);
+  if(CLOUD_URL){
+    setPill("synchronisiere …", false);
+    fetch(CLOUD_URL.replace(/\/$/,"") + "/pyrobase.json", {
+      method:"PUT",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({ lager:st.lager, favs:Array.from(st.favs), hist:st.hist.slice(0,60), custom:customRecipes, notes:st.notes })
+    }).then(function(res){
+      if(!res.ok) throw 0;
+      setPill("cloud synchron", false);
+    }).catch(function(){
+      setPill("offline (lokal)", true);
+    });
+  } else {
+    setPill("lokal gespeichert", false);
+  }
+}
+
+function loadCloud(){
+  if(!CLOUD_URL) return;
+  fetch(CLOUD_URL.replace(/\/$/,"") + "/pyrobase.json")
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(!d || !Array.isArray(d.lager)) return;
+      st.lager = d.lager;
+      if(Array.isArray(d.favs)) st.favs = new Set(d.favs);
+      if(Array.isArray(d.hist)) st.hist = d.hist;
+      if(d.notes && typeof d.notes === "object") st.notes = d.notes;
+      if(Array.isArray(d.custom)){ customRecipes = d.custom; recipes = seed.rezepte.concat(customRecipes); }
+      wr(K.lager, st.lager); wr(K.fav, Array.from(st.favs)); wr(K.hist, st.hist); wr(K.custom, customRecipes); wr(K.notes, st.notes);
+      setPill("cloud synchron", false);
+      render();
+    }).catch(function(){ setPill("offline (lokal)", true); });
+}
+
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove("on"); }, 2200);
+}
+function item(id){ return st.lager.filter(function(x){ return x.id===id; })[0]; }
+function lvl(x){
+  if(!x) return "out";
+  if(x.stock<=0) return "out";
+  if(x.warn===0 && x.min===0) return "grn";
+  if(x.stock<=x.min) return "red";
+  if(x.stock<=x.warn) return "yel";
+  return "grn";
+}
+function r1(n){ return Math.round(n*10)/10; }
+
+function need(r, grams){
+  var base = r.ing.filter(function(i){ return !i.extra; }).reduce(function(a,i){ return a+i.p; }, 0) || 100;
+  return r.ing.map(function(i){ return { id:i.id, p:i.p, extra:!!i.extra, g:r1(grams*i.p/base) }; });
+}
+function check(r, grams){
+  var miss = need(r, grams).filter(function(i){
+    var s = item(i.id); return !s || s.stock < i.g;
+  });
+  return { miss:miss, ready:miss.length===0, almost:miss.length===1 };
+}
+
+function jumpToRecipe(id){
+  st.tab = "rezepte";
+  st.cat = "alle";
+  st.tag = "";
+  st.favOnly = false;
+  st.readyOnly = false;
+  st.q = "";
+  document.getElementById("q").value = "";
+  st.open = id;
+  render();
+  setTimeout(function(){
+    var el = view.querySelector('[data-id="'+id+'"]');
+    if(el) el.scrollIntoView({ behavior:"smooth", block:"center" });
+  }, 50);
+}
+
+var view = document.getElementById("view");
+
+function renderRecipes(){
+  var q = st.q.toLowerCase();
+  var list = recipes.filter(function(r){
+    if(st.favOnly && !st.favs.has(r.id)) return false;
+    if(st.cat!=="alle" && r.cat!==st.cat) return false;
+    if(st.tag && r.tags.indexOf(st.tag)<0) return false;
+    if(st.readyOnly){
+      var c = check(r,100);
+      if(!c.ready && !c.almost) return false;
+    }
+    if(q){
+      var noteTxt = st.notes[r.id] || "";
+      var hay = (r.name+" "+r.tags.join(" ")+" "+r.cat+" "+(r.praxis||"")+" "+noteTxt).toLowerCase();
+      if(hay.indexOf(q)<0) return false;
+    }
+    return true;
+  });
+  if(st.readyOnly) list.sort(function(a,b){
+    return check(a,100).miss.length - check(b,100).miss.length;
+  });
+
+  var tags = {};
+  recipes.forEach(function(r){ r.tags.forEach(function(t){ tags[t]=1; }); });
+
+  var h = '<div class="filters">';
+  h += '<button class="chip '+(st.cat==="alle"?"on":"")+'" data-cat="alle">Alle</button>';
+  CATS.forEach(function(c){
+    h += '<button class="chip '+(st.cat===c?"on":"")+'" data-cat="'+esc(c)+'">'+esc(c)+'</button>';
+  });
+  h += '</div><div class="filters">';
+  h += '<button class="chip tog '+(st.favOnly?"on":"")+'" data-tog="fav">★ Favoriten</button>';
+  h += '<button class="chip tog '+(st.readyOnly?"on":"")+'" data-tog="ready">Sofort baubar</button>';
+  h += '<button class="chip" id="openNew" style="border-color:var(--amber);color:var(--amber)">+ Neues Rezept</button>';
+  Object.keys(tags).sort().forEach(function(t){
+    h += '<button class="chip '+(st.tag===t?"on":"")+'" data-tag="'+esc(t)+'">'+esc(t)+'</button>';
+  });
+  h += '</div>';
+
+  if(!list.length){ view.innerHTML = h + '<div class="empty">Keine Rezepte für diese Auswahl.</div>'; return; }
+
+  list.forEach(function(r){
+    var c = check(r,100);
+    var cls = c.ready ? "ok" : (c.almost ? "almost" : "");
+    var dot = c.ready ? "grn" : (c.almost ? "yel" : "red");
+    var base = r.ing.filter(function(i){ return !i.extra; }).reduce(function(a,i){ return a+i.p; },0);
+    var sumOk = Math.abs(base-100) < 0.05;
+    var userNote = st.notes[r.id] || "";
+
+    h += '<article class="card '+cls+'" data-id="'+r.id+'">';
+    h += '<div class="crow"><button class="star '+(st.favs.has(r.id)?"on":"")+'" data-fav="'+r.id+'">★</button>';
+    h += '<div class="cmain"><h3>'+esc(r.name)+'</h3>';
+    h += '<div class="meta">'+esc(r.cat)+' · Prime: '+esc(r.prime)+' · Trocknung: '+esc(r.dry)+'</div>';
+    h += '<div class="tags">';
+    r.tags.forEach(function(t){ h += '<span class="tag'+(t==="Borsäure-Pflicht"||t==="Kein KClO4"||t==="Soft-Break"?" warn":"")+'">'+esc(t)+'</span>'; });
+    if(userNote) h += '<span class="tag extra">Notiz</span>';
+    h += '</div></div><span class="dot '+dot+'"></span></div>';
+    h += '<div class="safety">'+r.safety+'</div>';
+    if(r.praxis) h += '<div class="praxis"><b>Praxis &amp; Hinweis:</b> '+r.praxis+'</div>';
+
+    if(st.open===r.id){
+      h += '<div class="calc">';
+      h += '<div class="calcrow"><input type="number" min="0" step="10" value="600" data-g="'+r.id+'"><span>g Zielmenge · Einzelmengen auf 0,1 g</span>';
+      h += '<span class="sum '+(sumOk?"ok":"bad")+'" style="margin-left:auto">Σ '+base.toFixed(1)+' %</span></div>';
+      h += '<div data-ing="'+r.id+'">'+ingRows(r,600)+'</div>';
+      h += '<button class="build" data-build="'+r.id+'">Charge gebaut – vom Lager abziehen</button>';
+      h += '<div class="note-box"><label>Eigene Notizen &amp; Testergebnisse</label>';
+      h += '<textarea rows="2" data-note="'+r.id+'" placeholder="z. B. Spritzenmaß, Brenndauer, Feuchtigkeit …">'+esc(userNote)+'</textarea></div>';
+      h += '</div>';
+    }
+    h += '</article>';
+  });
+  view.innerHTML = h;
+}
+
+function ingRows(r, grams){
+  var h = "";
+  need(r, grams).forEach(function(i){
+    var s = item(i.id);
+    var miss = !s || s.stock < i.g;
+    var nm = s ? s.name : i.id;
+    h += '<div class="ing'+(miss?" miss":"")+'">';
+    h += '<span class="n">'+esc(nm)+(i.extra?' <span class="tag extra">+ Zusatz</span>':"")+'</span>';
+    h += '<span class="p">'+i.p.toFixed(1)+' %</span>';
+    h += '<span class="g">'+i.g.toFixed(1)+' g</span>';
+    h += '<span class="s">'+lvl(s)[0].toUpperCase()+'</span></div>';
+  });
+  return h;
+}
+
+function fillIng(id, grams){
+  var r = recipes.filter(function(x){ return x.id===id; })[0];
+  var box = view.querySelector('[data-ing="'+id+'"]');
+  if(box) box.innerHTML = ingRows(r, grams);
+}
+
+function build(id){
+  var r = recipes.filter(function(x){ return x.id===id; })[0];
+  var inp = view.querySelector('[data-g="'+id+'"]');
+  var g = parseFloat(inp.value) || 0;
+  if(g<=0){ toast("Zielmenge eingeben."); return; }
+  var c = check(r,g);
+  var msg = g+" g von „"+r.name+"“ bauen?\nMengen werden vom Lager abgezogen.";
+  if(c.miss.length) msg += "\n\nFehlt: "+c.miss.map(function(m){ return item(m.id)?item(m.id).name:m.id; }).join(", ")+"\nBestand geht ins Minus.";
+  if(!confirm(msg)) return;
+  need(r,g).forEach(function(i){
+    var s = item(i.id);
+    if(s) s.stock = r1(s.stock - i.g);
+  });
+  st.hist.unshift({ t:Date.now(), name:r.name, g:g });
+  save();
+  fillIng(id,g);
+  toast("Charge gebucht – Lager aktualisiert.");
+}
+
+function renderShells(){
+  var is4 = st.shellSize === "4";
+  var is5 = st.shellSize === "5";
+  var qty = Math.max(1, parseInt(st.shellQty, 10) || 1);
+  var specs = {
+    peony: { label:"Peony / Farben", s3:"8–10 mm (2-ml-Spritze)", s4:"10–12 mm (5-ml-Spritze)", s5:"12–14 mm (5-ml-Spritze)", m3:105, m4:250, m5:530, defBreak:"hard" },
+    strobe: { label:"Strobe / Blinker", s3:"8–10 mm (2-ml-Spritze)", s4:"11–13 mm (5-ml-Spritze)", s5:"13–15 mm (10-ml-Spritze)", m3:110, m4:270, m5:550, defBreak:"soft" },
+    willow: { label:"Willow / Kamuro", s3:"10–12 mm (5-ml-Spritze)", s4:"12–15 mm (10-ml-Spritze)", s5:"14–16 mm (10-ml-Spritze)", m3:120, m4:290, m5:570, defBreak:"soft" }
+  };
+  var sp = specs[st.shellEffect] || specs.peony;
+  var activeBreak = st.shellBreak === "auto" ? sp.defBreak : st.shellBreak;
+  var starMass = (is5 ? sp.m5 : (is4 ? sp.m4 : sp.m3)) * qty;
+  var hulls = (is5 ? 180 : (is4 ? 95 : 35)) * qty;
+  var lift = (is5 ? 85 : (is4 ? 45 : 18)) * qty;
+  var booster = (activeBreak === "hard" ? (is5 ? 15 : (is4 ? 8 : 0)) : 0) * qty;
+  var fuse = is5 ? "3,5 – 4,2 Sek." : (is4 ? "3,0 – 3,5 Sek." : "2,5 – 3,0 Sek.");
+  var pasting = is5 ? "8–10 Lagen Kraftpapier" : (is4 ? "6–8 Lagen Kraftpapier" : "4–6 Lagen Kraftpapier");
+  var starSizeTxt = is5 ? sp.s5 : (is4 ? sp.s4 : sp.s3);
+
+  var breakDesc = activeBreak === "soft"
+    ? "Soft Shell Break aktiv: Nur mit mildem 70/18/12-Zerleger (r22) beschichtete Reishülsen nutzen, KEIN BKS-Booster."
+    : "Hard Shell Break aktiv: Schnelle Kiefern-BP-Reishülsen (r19)" + (booster ? " + " + booster + " g Center-Bag (r20) exakt in der Mitte." : " + sauberes Pasting.");
+
+  var h = '<div class="shell-grid">';
+  h += '<div class="shell-box"><label>Shell-Größe</label><select class="search" id="shSize">';
+  h += '<option value="3"'+(st.shellSize==="3"?" selected":"")+'>3 Zoll (75 mm)</option>';
+  h += '<option value="4"'+(st.shellSize==="4"?" selected":"")+'>4 Zoll (100 mm)</option>';
+  h += '<option value="5"'+(st.shellSize==="5"?" selected":"")+'>5 Zoll (125 mm)</option>';
+  h += '</select></div>';
+  h += '<div class="shell-box"><label>Effekt-Typ</label><select class="search" id="shEff">';
+  h += '<option value="peony"'+(st.shellEffect==="peony"?" selected":"")+'>Peony / Farben</option>';
+  h += '<option value="strobe"'+(st.shellEffect==="strobe"?" selected":"")+'>Strobe / Blinker</option>';
+  h += '<option value="willow"'+(st.shellEffect==="willow"?" selected":"")+'>Willow / Kamuro</option>';
+  h += '</select></div>';
+  h += '<div class="shell-box"><label>Zerleger-Typ (Break)</label><select class="search" id="shBrk">';
+  h += '<option value="auto"'+(st.shellBreak==="auto"?" selected":"")+'>Automatisch ('+(sp.defBreak==="soft"?"Soft Break":"Hard Break")+')</option>';
+  h += '<option value="soft"'+(st.shellBreak==="soft"?" selected":"")+'>Soft Shell Break (Strobe / Willow)</option>';
+  h += '<option value="hard"'+(st.shellBreak==="hard"?" selected":"")+'>Hard Shell Break (Peony / Chrysanthemum)</option>';
+  h += '</select></div>';
+  h += '<div class="shell-box"><label>Anzahl Shells</label><input class="search" type="number" min="1" max="50" id="shQty" value="'+qty+'"></div>';
+  h += '</div>';
+
+  h += '<div class="card ok"><h3 style="margin:0 0 6px">Materialbedarf für '+qty+' × '+st.shellSize+'-Zoll ('+sp.label+')</h3>';
+  h += '<div class="meta" style="margin-bottom:8px">Empfohlene Sterngröße: <b>'+starSizeTxt+'</b></div>';
+  h += '<div class="shell-kpi">';
+  h += '<div class="kpi"><span>Sterne Gesamtmasse</span><strong>'+starMass+' g</strong></div>';
+  h += '<div class="kpi"><span>Reishülsen (BP-Coating)</span><strong>'+hulls+' g</strong></div>';
+  h += '<div class="kpi"><span>Liftpulver (Ausstoß)</span><strong>'+lift+' g</strong></div>';
+  h += '<div class="kpi"><span>BKS Center-Bag</span><strong>'+(booster ? booster+' g' : 'Keiner (0 g)')+'</strong></div>';
+  h += '</div>';
+  h += '<div class="praxis"><b>Zerleger-Abstimmung:</b> '+breakDesc+'</div>';
+  h += '<div class="safety"><b>Time Fuse:</b> '+fuse+' (schräg anschneiden + Cross-Match innen) · <b>Verdämmung:</b> '+pasting+'</div>';
+  h += '<div class="xref-row">';
+  h += '<button type="button" class="xref" data-jump="r19">→ Liftpulver (r19)</button>';
+  if(activeBreak === "soft") h += '<button type="button" class="xref" data-jump="r22">→ Soft-Break KP-Burst (r22)</button>';
+  else if(booster > 0) h += '<button type="button" class="xref" data-jump="r20">→ Hard-Break Booster (r20)</button>';
+  h += '</div>';
+  h += '<button class="build" id="deductShell">Reishülsen ('+hulls+' g) &amp; Lift ('+lift+' g) vom Lager abziehen</button>';
+  h += '</div>';
+
+  view.innerHTML = h;
+}
+
+function restockHtml(){
+  var knapp = st.lager.filter(function(x){ return x.min>0 && x.stock<=x.min; })
+    .sort(function(a,b){ return (a.stock-a.min)-(b.stock-b.min); });
+  var h = '<div class="restock-head"><h2>Nachkauf-Liste</h2>';
+  if(knapp.length) h += '<button class="chip" id="copyRestock" style="padding:3px 9px;font-size:10px">Liste kopieren</button>';
+  h += '</div>';
+  if(knapp.length){
+    h += '<ul>';
+    knapp.forEach(function(x){
+      var diff = Math.max(0, (x.warn || x.min) - x.stock);
+      h += '<li>'+esc(x.name)+' – '+x.stock+' g / min. '+x.min+' g (empfohlen: +'+diff+' g)</li>';
+    });
+    h += '</ul>';
+  } else h += '<div class="none">Alles über Mindestbestand.</div>';
+  return h;
+}
+
+function renderLager(){
+  var h = '<div class="restock" id="restockBox">'+restockHtml()+'</div>';
+
+  var groups = {};
+  st.lager.forEach(function(x){ (groups[x.cat] = groups[x.cat] || []).push(x); });
+
+  Object.keys(groups).forEach(function(g){
+    h += '<div class="group">'+esc(g)+'</div>';
+    h += '<table class="tbl"><thead><tr><th>Stoff</th><th style="text-align:right">Bestand</th><th>Behälter / Standort</th><th style="text-align:center">Ampel</th></tr></thead><tbody>';
+    groups[g].forEach(function(x){
+      h += '<tr data-row="'+x.id+'"><td class="nm">'+esc(x.name)+'<span class="cat">'+(x.min?("min. "+x.min+" g"):"ohne Mindestbestand")+'</span></td>';
+      h += '<td style="text-align:right"><input class="num" type="number" min="0" step="1" value="'+x.stock+'" data-stock="'+x.id+'"></td>';
+      h += '<td><input class="loc" value="'+esc(x.loc||"")+'" data-loc="'+x.id+'" placeholder="—"></td>';
+      h += '<td style="text-align:center"><span class="dot '+lvl(x)+'" data-dot="'+x.id+'" style="display:inline-block;margin:0"></span></td></tr>';
+    });
+    h += '</tbody></table>';
+  });
+
+  h += '<div class="group">Verlauf</div><div class="hist">';
+  if(st.hist.length){
+    st.hist.slice(0,25).forEach(function(e){
+      h += '<div>'+new Date(e.t).toLocaleString("de-DE")+' · '+esc(e.name)+' · '+e.g+' g</div>';
+    });
+  } else h += '<div>Noch keine Charge gebucht.</div>';
+  h += '</div>';
+
+  view.innerHTML = h;
+}
+
+function renderGuides(){
+  var q = st.q.toLowerCase();
+  var hits = guides.map(function(ch){
+    var subs = ch.subs.filter(function(s){
+      var tblTxt = s.table ? (s.table.head.join(" ") + " " + s.table.rows.map(function(r){ return r.join(" "); }).join(" ")) : "";
+      var chTxt = s.chart ? s.chart.map(function(c){ return c.label + " " + c.segs.map(function(sg){ return sg.name; }).join(" "); }).join(" ") : "";
+      return !q || (ch.t+" "+s.t+" "+s.b+" "+tblTxt+" "+chTxt).toLowerCase().indexOf(q)>=0;
+    });
+    return { ch:ch, subs:subs };
+  }).filter(function(o){ return o.subs.length; });
+
+  var h = "";
+  if(!hits.length){ view.innerHTML = '<div class="empty">Kein Treffer in den Guides.</div>'; return; }
+
+  hits.forEach(function(o){
+    var open = st.open === o.ch.id || !!q || (st.open === null && o.ch.pin);
+    h += '<div class="acc'+(open?" open":"")+'">';
+    h += '<button data-acc="'+o.ch.id+'">'+esc(o.ch.t)+(o.ch.pin?'<span class="pin">angeheftet</span>':"")+'<span class="arw">›</span></button>';
+    h += '<div class="body">';
+    o.subs.forEach(function(s){
+      h += '<div class="sub"><h4>'+esc(s.t)+'</h4><p>'+esc(s.b)+'</p>';
+      if(s.chart){
+        h += '<div class="chart-wrap">';
+        s.chart.forEach(function(row){
+          h += '<div class="chart-row"><div class="chart-lbl">'+esc(row.label)+'</div>';
+          h += '<div class="chart-bar">';
+          row.segs.forEach(function(sg){
+            h += '<div class="chart-seg" style="width:'+sg.pct+'%;background:'+sg.col+'" title="'+esc(sg.name)+'"></div>';
+          });
+          h += '</div><div class="chart-leg">';
+          row.segs.forEach(function(sg){
+            h += '<span><i class="chart-dot" style="background:'+sg.col+'"></i>'+esc(sg.name)+'</span>';
+          });
+          h += '</div></div>';
+        });
+        h += '</div>';
+      }
+      if(s.table){
+        h += '<div style="overflow-x:auto"><table class="gtbl"><thead><tr>';
+        s.table.head.forEach(function(th){ h += '<th>'+esc(th)+'</th>'; });
+        h += '</tr></thead><tbody>';
+        s.table.rows.forEach(function(row){
+          h += '<tr>';
+          row.forEach(function(cell){ h += '<td>'+esc(cell)+'</td>'; });
+          h += '</tr>';
+        });
+        h += '</tbody></table></div>';
+      }
+      if(s.links && s.links.length){
+        h += '<div class="xref-row">';
+        s.links.forEach(function(lk){
+          h += '<button type="button" class="xref" data-jump="'+esc(lk.id)+'">→ '+esc(lk.label)+'</button>';
+        });
+        h += '</div>';
+      }
+      h += '</div>';
+    });
+    h += '</div></div>';
+  });
+  view.innerHTML = h;
+}
+
+function render(){
+  document.querySelectorAll("nav button").forEach(function(b){
+    b.classList.toggle("on", b.dataset.tab===st.tab);
+  });
+  if(st.tab==="rezepte") renderRecipes();
+  else if(st.tab==="shells") renderShells();
+  else if(st.tab==="lager") renderLager();
+  else renderGuides();
+}
+
+document.querySelectorAll("nav button").forEach(function(b){
+  b.onclick = function(){ st.tab = b.dataset.tab; st.open = null; render(); };
+});
+
+document.getElementById("q").addEventListener("input", function(e){
+  st.q = e.target.value.trim();
+  if(st.tab==="rezepte" || st.tab==="guides") render();
+});
+
+view.addEventListener("click", function(e){
+  var t = e.target;
+
+  if(t.dataset.jump){
+    jumpToRecipe(t.dataset.jump);
+    return;
+  }
+  if(t.id === "openNew"){
+    document.getElementById("mIngs").innerHTML = "";
+    addIngRow(); addIngRow(); calcModalSum();
+    document.getElementById("modal").style.display = "block";
+    return;
+  }
+  if(t.id === "copyRestock"){
+    var lines = st.lager.filter(function(x){ return x.min>0 && x.stock<=x.min; }).map(function(x){
+      var diff = Math.max(0, (x.warn || x.min) - x.stock);
+      return "- " + x.name + ": +" + diff + " g (aktuell " + x.stock + " g)";
+    });
+    if(navigator.clipboard) navigator.clipboard.writeText("Nachkauf-Liste:\n" + lines.join("\n"));
+    toast("Nachkauf-Liste kopiert.");
+    return;
+  }
+  if(t.id === "deductShell"){
+    var is4 = st.shellSize === "4";
+    var is5 = st.shellSize === "5";
+    var qty = Math.max(1, parseInt(st.shellQty, 10) || 1);
+    var hulls = (is5 ? 180 : (is4 ? 95 : 35)) * qty;
+    var lift = (is5 ? 85 : (is4 ? 45 : 18)) * qty;
+    if(!confirm(hulls+" g Reishülsen und "+lift+" g Liftpulver vom Lager abziehen?")) return;
+    var rh = item("reishuelsen"); if(rh) rh.stock = r1(rh.stock - hulls);
+    var lp = item("p_lift"); if(lp) lp.stock = r1(lp.stock - lift);
+    st.hist.unshift({ t:Date.now(), name:qty+"x "+st.shellSize+"\" Shell Material", g:(hulls+lift) });
+    save();
+    toast("Shell-Material vom Lager abgezogen.");
+    return;
+  }
+  if(t.dataset.cat){ st.cat = t.dataset.cat; render(); return; }
+  if(t.dataset.tag){ st.tag = (st.tag===t.dataset.tag) ? "" : t.dataset.tag; render(); return; }
+  if(t.dataset.tog){
+    if(t.dataset.tog==="fav") st.favOnly = !st.favOnly;
+    else st.readyOnly = !st.readyOnly;
+    render(); return;
+  }
+  if(t.dataset.fav){
+    var id = t.dataset.fav;
+    if(st.favs.has(id)) st.favs.delete(id); else st.favs.add(id);
+    save(); render(); return;
+  }
+  if(t.dataset.build){ build(t.dataset.build); return; }
+  if(t.dataset.acc){
+    st.open = (st.open===t.dataset.acc) ? "" : t.dataset.acc;
+    render(); return;
+  }
+  if(t.closest(".crow")){
+    var card = t.closest(".card");
+    st.open = (st.open===card.dataset.id) ? null : card.dataset.id;
+    render();
+  }
+});
+
+view.addEventListener("input", function(e){
+  var t = e.target;
+  if(t.dataset.g){
+    fillIng(t.dataset.g, parseFloat(t.value) || 0);
+  }
+  if(t.dataset.note){
+    st.notes[t.dataset.note] = t.value;
+    save();
+  }
+  if(t.dataset.stock){
+    var s = item(t.dataset.stock);
+    if(s){ s.stock = parseFloat(t.value) || 0; save(); }
+    var d = view.querySelector('[data-dot="'+t.dataset.stock+'"]');
+    if(d) d.className = "dot "+lvl(s);
+    var rb = document.getElementById("restockBox");
+    if(rb) rb.innerHTML = restockHtml();
+  }
+  if(t.dataset.loc){
+    var l = item(t.dataset.loc);
+    if(l){ l.loc = t.value; save(); }
+  }
+  if(t.id === "shQty"){
+    st.shellQty = Math.max(1, parseInt(t.value, 10) || 1);
+    renderShells();
+  }
+});
+
+view.addEventListener("change", function(e){
+  var t = e.target;
+  if(t.id === "shSize"){ st.shellSize = t.value; renderShells(); }
+  if(t.id === "shEff"){ st.shellEffect = t.value; renderShells(); }
+  if(t.id === "shBrk"){ st.shellBreak = t.value; renderShells(); }
+});
+
+var mCat = document.getElementById("mCat");
+CATS.forEach(function(c){ mCat.innerHTML += '<option value="'+esc(c)+'">'+esc(c)+'</option>'; });
+
+function addIngRow(){
+  var row = document.createElement("div");
+  row.className = "m-row";
+  var opts = st.lager.map(function(x){ return '<option value="'+x.id+'">'+esc(x.name)+'</option>'; }).join("");
+  row.innerHTML = '<select class="search m-id">'+opts+'</select>' +
+    '<input type="number" step="0.1" min="0" class="search m-p" placeholder="%">' +
+    '<label style="font-size:10px;color:var(--dim);display:flex;align-items:center;gap:3px"><input type="checkbox" class="m-ex">Extra</label>' +
+    '<button type="button" class="m-del" style="background:none;border:0;color:var(--red);cursor:pointer">✕</button>';
+  row.querySelector(".m-del").onclick = function(){ row.remove(); calcModalSum(); };
+  row.querySelectorAll("input,select").forEach(function(el){ el.oninput = calcModalSum; });
+  document.getElementById("mIngs").appendChild(row);
+}
+
+function calcModalSum(){
+  var sum = 0;
+  document.querySelectorAll("#mIngs > div").forEach(function(r){
+    if(!r.querySelector(".m-ex").checked) sum += parseFloat(r.querySelector(".m-p").value) || 0;
+  });
+  var el = document.getElementById("mSum");
+  el.textContent = "Basis: " + sum.toFixed(1) + " %";
+  el.className = "sum " + (Math.abs(sum - 100) < 0.05 ? "ok" : "bad");
+  return sum;
+}
+
+document.getElementById("mClose").onclick = function(){ document.getElementById("modal").style.display = "none"; };
+document.getElementById("mAddIng").onclick = addIngRow;
+
+document.getElementById("mSave").onclick = function(){
+  var name = document.getElementById("mName").value.trim();
+  if(!name){ toast("Bitte Namen eingeben."); return; }
+  if(Math.abs(calcModalSum() - 100) >= 0.05){ toast("Basis-Zutaten müssen exakt 100,0 % ergeben."); return; }
+  var ing = [];
+  document.querySelectorAll("#mIngs > div").forEach(function(r){
+    var p = parseFloat(r.querySelector(".m-p").value) || 0;
+    if(p > 0){
+      var obj = { id: r.querySelector(".m-id").value, p: p };
+      if(r.querySelector(".m-ex").checked) obj.extra = true;
+      ing.push(obj);
+    }
+  });
+  var tags = document.getElementById("mTags").value.split(",").map(function(t){ return t.trim(); }).filter(Boolean);
+  var nr = {
+    id: "c_" + Date.now(),
+    name: name,
+    cat: mCat.value,
+    fav: true,
+    tags: tags.length ? tags : ["Eigenes Rezept"],
+    prime: document.getElementById("mPrime").value.trim() || "Mehl-Prime",
+    dry: document.getElementById("mDry").value.trim() || "5-7 Tage",
+    safety: esc(document.getElementById("mSafe").value.trim() || "Keine besonderen Hinweise."),
+    praxis: esc(document.getElementById("mPrax").value.trim() || ""),
+    ing: ing
+  };
+  customRecipes.push(nr);
+  recipes.push(nr);
+  st.favs.add(nr.id);
+  save();
+  document.getElementById("modal").style.display = "none";
+  render();
+  toast("Rezept gespeichert.");
+};
+
+document.getElementById("exp").onclick = function(){
+  var blob = new Blob([JSON.stringify({ version:6, lager:st.lager, favs:Array.from(st.favs), hist:st.hist, custom:customRecipes, notes:st.notes }, null, 2)], { type:"application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "pyrobase-" + Date.now() + ".json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+document.getElementById("imp").onclick = function(){ document.getElementById("file").click(); };
+document.getElementById("file").onchange = function(e){
+  var f = e.target.files[0]; if(!f) return;
+  var fr = new FileReader();
+  fr.onload = function(){
+    try{
+      var d = JSON.parse(fr.result);
+      if(!Array.isArray(d.lager)) throw 0;
+      var map = {};
+      st.lager.forEach(function(x){ map[x.id] = x; });
+      d.lager.forEach(function(x){
+        var t = map[x.id];
+        if(t){ t.stock = parseFloat(x.stock) || 0; if(x.loc!=null) t.loc = x.loc; }
+      });
+      if(Array.isArray(d.favs)) d.favs.forEach(function(id){ st.favs.add(id); });
+      if(Array.isArray(d.hist)) st.hist = d.hist.concat(st.hist).slice(0,60);
+      if(d.notes && typeof d.notes === "object") Object.assign(st.notes, d.notes);
+      if(Array.isArray(d.custom)){ customRecipes = d.custom; recipes = seed.rezepte.concat(customRecipes); }
+      save(); render(); toast("Import übernommen.");
+    }catch(err){ toast("Datei nicht lesbar."); }
+  };
+  fr.readAsText(f);
+  e.target.value = "";
+};
+
+document.getElementById("rst").onclick = function(){
+  if(!confirm("Lager, Favoriten, Notizen, eigene Rezepte und Verlauf auf die neuen Startdaten zurücksetzen?")) return;
+  localStorage.removeItem(K.lager); localStorage.removeItem(K.fav); localStorage.removeItem(K.hist); localStorage.removeItem(K.custom); localStorage.removeItem(K.notes);
+  st.lager = JSON.parse(JSON.stringify(seed.lager));
+  customRecipes = [];
+  recipes = seed.rezepte.slice();
+  st.favs = new Set(seed.rezepte.filter(function(r){ return r.fav; }).map(function(r){ return r.id; }));
+  st.hist = [];
+  st.notes = {};
+  save(); render(); toast("Auf neuen Bestand zurückgesetzt.");
+};
+
+save();
+render();
+loadCloud();
+})();
+</script>
+</body>
+</html>
